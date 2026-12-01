@@ -3,6 +3,7 @@ import os
 from typing import Literal, TypedDict
 
 from mcp.server import MCPServer
+from mcp.server.mcpserver.exceptions import ToolError
 from starlette.middleware.base import BaseHTTPMiddleware
 from starlette.responses import JSONResponse
 
@@ -72,6 +73,11 @@ def get_area_info(area_id: str) -> Area:
     Please note, for areas that are "SA1", there are no names (they are only numbered).
     So don't bother trying to get their names. If an area_name is None/null assume it is an SA1 area.
     """
+    info = query_engine.area_info(area_id)
+
+    if not info:
+        raise ToolError(f"Cannot find the area information for the area with id: {area_id}")
+    
     return query_engine.area_info(area_id)
 
 
@@ -213,15 +219,20 @@ def get_all_variable_stats(
 
 @mcp.tool()
 def fuzzy_search_areas_by_name(
-    query: str, area_type: str | None = None, top_k: int = 10
+    query: str, area_type: AREA_TYPE | None = None, top_k: int = 10
 ) -> list[dict[str, str]]:
     """
     Fuzzy searches areas by their name with a query string
 
     Can be optionally filtered by their area type
 
+    Note that SA1 areas don't have names, so they cannot be searched by name. Using area_type="SA1" will raise an error.
+
     Returns the top_k matching results as a list of dicts, where each dict has keys for area_id, area_name, area_type, ordered by their relevance
     """
+    if area_type == "SA1":
+        raise ToolError("Cannot search for SA1 areas by name, since they don't have names")
+
     return query_engine.fuzzy_search_areas_by_name(query, area_type, top_k)
 
 

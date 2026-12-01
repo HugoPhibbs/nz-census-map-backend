@@ -204,6 +204,8 @@ def fuzzy_search_areas_by_name(query : str, area_type: str | None = None, top_k:
         q = q.where(areas.area_type == Parameter("%s"))
         params.append(area_type)
 
+    q = q.where(areas.area_name.notnull())
+
     q = q.orderby(
         word_similarity(Parameter("%s"), areas.area_name), order=Order.desc
     ).limit(int(top_k))
