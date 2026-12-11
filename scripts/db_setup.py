@@ -1,5 +1,6 @@
 import argparse
 import io
+import json
 
 import pandas as pd
 
@@ -17,7 +18,7 @@ def fill_variables_table(pool):
                     VALUES (%s, %s, %s, %s::integer[], %s)
                     ON CONFLICT DO NOTHING
                     """,
-                    (row.variable_id, row.variable_unit, row.plain_name, [int(y) for y in row.available_years], row.description)
+                    (row.variable_id, row.variable_unit, row.plain_name, [int(y) for y in json.loads(row.available_years)], row.description)
                 )
 
 def fill_areas_table(pool):

@@ -73,10 +73,10 @@ def tf_init(no_input: bool):
 def tf_env():
     secret_pairs = [
         ("redis_password", "REDIS_PASSWORD"),
-        ("db_password", "DB_PASSWORD"),
         ("mcp_bearer_token", "MCP_BEARER_TOKEN"),
         ("qdrant_api_key", "QDRANT_API_KEY"),
         ("qdrant_endpoint", "QDRANT_ENDPOINT"),
+        ("neon_connection_string", "NEON_CONNECTION_STRING"),
     ]
 
     tf_env = os.environ.copy()
