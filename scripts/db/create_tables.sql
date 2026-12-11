@@ -35,17 +35,6 @@ CREATE TABLE IF NOT EXISTS DEMOGRAPHIC_DATA(
 CREATE INDEX IF NOT EXISTS idx_demographic_var_year
 ON demographic_data (variable_id, census_year) INCLUDE (area_id, variable_value);
 
--- CREATE MATERIALIZED VIEW IF NOT EXISTS NATIONAL_PERCENTAGE_AVERAGES AS
---                 SELECT pct.variable_id, pct.census_year,
---                     ROUND(SUM(pct.variable_value * pop.variable_value) / SUM(pop.variable_value), 2) AS national_avg
---                 FROM DEMOGRAPHIC_DATA pct
---                 JOIN DEMOGRAPHIC_DATA pop
---                 ON pop.area_id = pct.area_id
---                 AND pop.census_year = pct.census_year
---                 AND pop.variable_id = 'pop_resident_usual'
---                 WHERE SUBSTR(pct.variable_id, 1, 5) = 'perc_' AND LENGTH(pct.area_id) = 3
---                 GROUP BY pct.variable_id, pct.census_year
-
 CREATE MATERIALIZED VIEW IF NOT EXISTS NATIONAL_PERCENTAGE_AVERAGES AS
                 SELECT pct.variable_id, pct.census_year,
                     ROUND(SUM(pct.variable_value * pop.variable_value) / SUM(pop.variable_value), 2) AS national_avg

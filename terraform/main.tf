@@ -44,6 +44,13 @@ provider "google-beta" {
   region  = var.gcp_region
 }
 
+### Neon DB
+
+variable neon_connection_string {
+  type = string
+  sensitive = true
+}
+
 ### Storage bucket
 variable "bucket_name" {
   type = string
@@ -93,13 +100,6 @@ resource "google_cloud_run_v2_service" "api" {
       max_instance_count = 5
     }
 
-    volumes {
-      name = "cloudsql"
-      cloud_sql_instance {
-        instances = [google_sql_database_instance.api_db.connection_name]
-      }
-    }
-
     vpc_access {
       network_interfaces {
         subnetwork = google_compute_subnetwork.backend_vpc_subnet.id
@@ -116,29 +116,9 @@ resource "google_cloud_run_v2_service" "api" {
         cpu_idle          = true
       }
 
-      volume_mounts {
-        name       = "cloudsql"
-        mount_path = "/cloudsql"
-      }
-
       env {
-        name  = "DB_HOST"
-        value = "/cloudsql/${google_sql_database_instance.api_db.connection_name}"
-      }
-
-      env {
-        name  = "DB_NAME"
-        value = google_sql_database.api_db_database.name
-      }
-
-      env {
-        name  = "DB_USER"
-        value = google_sql_user.api_db_user.name
-      }
-
-      env {
-        name  = "DB_PASSWORD"
-        value = var.db_password
+        name  = "NEON_CONNECTION_STRING"
+        value = var.neon_connection_string
       }
 
       env {
@@ -205,13 +185,6 @@ resource "google_cloud_run_v2_service" "mcp" {
       max_instance_count = 2
     }
 
-    volumes {
-      name = "cloudsql"
-      cloud_sql_instance {
-        instances = [google_sql_database_instance.api_db.connection_name]
-      }
-    }
-
     containers {
       image = "us-docker.pkg.dev/cloudrun/container/hello"
       args  = ["mcp"]
@@ -221,29 +194,9 @@ resource "google_cloud_run_v2_service" "mcp" {
         cpu_idle          = true
       }
 
-      volume_mounts {
-        name       = "cloudsql"
-        mount_path = "/cloudsql"
-      }
-
       env {
-        name  = "DB_HOST"
-        value = "/cloudsql/${google_sql_database_instance.api_db.connection_name}"
-      }
-
-      env {
-        name  = "DB_NAME"
-        value = google_sql_database.api_db_database.name
-      }
-
-      env {
-        name  = "DB_USER"
-        value = google_sql_user.api_db_user.name
-      }
-
-      env {
-        name  = "DB_PASSWORD"
-        value = var.db_password
+        name  = "NEON_CONNECTION_STRING"
+        value = var.neon_connection_string
       }
 
       env {
@@ -277,61 +230,6 @@ resource "google_cloud_run_v2_service" "mcp" {
 
 output "mcp_url" {
   value = "${google_cloud_run_v2_service.mcp.uri}/mcp"
-}
-
-### PostgreSQL database
-variable "db_password" {
-  type      = string
-  sensitive = true
-}
-
-resource "google_project_service" "sqladmin" {
-  service            = "sqladmin.googleapis.com"
-  disable_on_destroy = false
-}
-
-resource "google_sql_database_instance" "api_db" {
-  name                = local.db_server_name
-  database_version    = "POSTGRES_18"
-  region              = var.gcp_region
-  depends_on          = [google_project_service.sqladmin]
-  deletion_protection = true
-
-  settings {
-    tier                        = "db-g1-small"
-    edition                     = "ENTERPRISE"
-    deletion_protection_enabled = true
-
-    # Only allow connections via the GCP SQL Proxy
-    connector_enforcement = "REQUIRED"
-
-    backup_configuration {
-      enabled = true
-    }
-  }
-}
-
-resource "google_sql_database" "api_db_database" {
-  name     = local.db_name
-  instance = google_sql_database_instance.api_db.name
-}
-
-resource "google_sql_user" "api_db_user" {
-  name     = local.db_user
-  instance = google_sql_database_instance.api_db.name
-  password = var.db_password
-}
-
-resource "google_project_iam_member" "api_sa_cloud_sql" {
-  project = var.project_id
-  role    = "roles/cloudsql.client"
-  member  = "serviceAccount:${google_service_account.api_sa.email}"
-
-  condition {
-    title       = "Allow Cloud Run service account to access Cloud SQL"
-    description = "This condition allows the Cloud Run service account to access the Cloud SQL instance."
-    expression  = "resource.name == \"projects/${var.project_id}/instances/${google_sql_database_instance.api_db.name}\""
-  }
 }
 
 ### Redis instance

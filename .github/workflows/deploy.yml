@@ -18,7 +18,7 @@ jobs:
     runs-on: ubuntu-latest
     env:
       REDIS_PASSWORD: ${{ secrets.REDIS_PASSWORD }}
-      DB_PASSWORD: ${{ secrets.DB_PASSWORD }}
+      NEON_CONNECTION_STRING: $${{ secrets.NEON_CONNECTION_STRING }}
       MCP_BEARER_TOKEN: ${{ secrets.MCP_BEARER_TOKEN }}
       QDRANT_API_KEY: ${{ secrets.QDRANT_API_KEY }}
       QDRANT_ENDPOINT: ${{ secrets.QDRANT_ENDPOINT }}

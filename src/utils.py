@@ -32,15 +32,8 @@ def get_db_connection_pool(autocommit=False):
     psycopg.adapters.register_loader("numeric", IntOrFloatNumericLoader)
     psycopg.adapters.register_loader("numeric", IntOrFloatNumericBinaryLoader)
 
-    conninfo = psycopg.conninfo.make_conninfo(
-        dbname=os.environ["DB_NAME"],
-        user=os.environ["DB_USER"],
-        password=os.environ["DB_PASSWORD"],
-        host=os.environ["DB_HOST"]
-    )
-
     return psycopg_pool.ConnectionPool(
-        conninfo=conninfo,
+        conninfo=os.environ["NEON_CONNECTION_STRING"],
         min_size=1,
         max_size=10,
         kwargs={"autocommit": autocommit},
