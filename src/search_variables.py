@@ -6,7 +6,7 @@ COLLECTION_NAME = "tags"
 
 client = get_qdrant_client()
 
-def search_variables(query_str: str, top_k: int) -> list[str]: 
+def search_variables(query_str: str, top_k: int) -> list[dict]: 
     res = client.query_points_groups(
         collection_name=COLLECTION_NAME,
         query=models.Document(
