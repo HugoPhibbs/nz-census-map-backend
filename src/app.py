@@ -8,7 +8,7 @@ from flask_limiter.util import get_remote_address
 from werkzeug.middleware.proxy_fix import ProxyFix
 from flask_orjson import OrjsonProvider
 
-from src import query_engine
+from src.query_engine import QueryEngine
 from src.health_check import health_check
 from src.utils import get_redis_connection_pool
 from src.cached_response import cached_response
@@ -34,6 +34,8 @@ limiter = Limiter(
 
 json_provider = OrjsonProvider(app)
 app.json = json_provider
+
+query_engine = QueryEngine(db_pool=None)
 
 @app.route("/health")
 def get_health():

@@ -2,9 +2,10 @@ import time
 
 import redis
 
-from src.query_engine import run_query
+from src.query_engine import QueryEngine
 from src.utils import get_redis_connection_pool
 
+query_engine = QueryEngine()
 
 def duration_since_start_ms(start_time):
     return round((time.perf_counter() - start_time) * 1000, 2)
@@ -12,7 +13,7 @@ def duration_since_start_ms(start_time):
 def db_health_check():
     try:
         start = time.perf_counter()
-        run_query("SELECT 1", fetch_one=True)
+        query_engine.run_query("SELECT 1", fetch_one=True)
         return duration_since_start_ms(start)
         
     except Exception as e:
