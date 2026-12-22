@@ -23,6 +23,8 @@ def fill_variables_table(pool):
 
 def fill_areas_table(pool):
     df = pd.read_parquet("./data/db-tables/areas_table.parquet")  # Ensure area_id is read as string to preserve leading zeros
+
+    df = df.astype(object).where(pd.notna(df), None)  # Replace NaN with None for SQL insertion (NULL values)
     
     with pool.connection() as conn, conn.cursor() as cur:
         # executemany batches inserts, so its faster
