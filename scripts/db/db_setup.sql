@@ -48,3 +48,22 @@ CREATE MATERIALIZED VIEW IF NOT EXISTS NATIONAL_PERCENTAGE_AVERAGES AS
 
 
 CREATE EXTENSION IF NOT EXISTS pg_trgm;
+
+CREATE EXTENSION IF NOT EXISTS unaccent;
+
+-- Fill in with the actual password
+CREATE ROLE mcp_readonly WITH LOGIN PASSWORD '';
+
+GRANT CONNECT ON DATABASE neondb TO mcp_readonly;
+GRANT USAGE ON SCHEMA public TO mcp_readonly;
+
+GRANT SELECT ON
+    areas,
+    demographic_variables,
+    demographic_data,
+    national_percentage_averages
+TO mcp_readonly;
+
+-- Defaults for each new connection
+ALTER ROLE mcp_readonly SET default_transaction_read_only = on;
+ALTER ROLE mcp_readonly SET statement_timeout = '5s';
